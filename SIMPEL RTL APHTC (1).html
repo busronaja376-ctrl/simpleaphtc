@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIMPEL RTL APHTC</title>
+<style>
+:root{--bg:#f4f8f9;--card:#fff;--tx:#12303a;--mut:#5d7580;--pri:#0e7c86;--pri2:#e3f4f5;--acc:#f5b83d;--ok:#1a9d5b;--wn:#d98a00;--bd:#d8e5e9;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a1f;--card:#15262d;--tx:#e6f1f4;--mut:#90a9b2;--pri:#38b6c1;--pri2:#173740;--bd:#26404a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1a1f;--card:#15262d;--tx:#e6f1f4;--mut:#90a9b2;--pri:#38b6c1;--pri2:#173740;--bd:#26404a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Plus Jakarta Sans",Inter,system-ui,sans-serif}
+.w{max-width:1040px;margin:0 auto;padding:16px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd)}
+header .w{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.logo{font-weight:800;font-size:17px;color:var(--pri)}.sp{flex:1}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(14,124,134,.06)}
+.hero{background:linear-gradient(135deg,#0e7c86,#16a1a8);color:#fff;border-radius:24px;padding:28px 22px;margin:8px 0 16px}
+.hero h1{margin:0 0 6px;font-size:clamp(24px,5vw,36px);line-height:1.2}.hero p{margin:4px 0;opacity:.95}
+.pill{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 12px;font-size:13px;margin:8px 8px 0 0}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+h2{font-size:18px;margin:22px 0 10px}h3{margin:0 0 4px;font-size:16px}
+.m{color:var(--mut);font-size:13px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px;background:var(--pri);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.s{background:var(--pri2);color:var(--pri)}button.o{background:var(--ok)}button.r{background:var(--wn)}button.sm{padding:6px 11px;font-size:13px}
+button:disabled{opacity:.5}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+input[type=checkbox]{width:auto;margin-right:8px}textarea{min-height:84px}
+.chk{display:flex;align-items:flex-start;font-weight:500}
+.bar{height:10px;border-radius:9px;background:var(--bd);overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.st{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+.st.ok{background:#d6f3e4;color:#11743f}.st.pending{background:#fdecc8;color:#8a5a00}.st.revisi{background:#fbd9d9;color:#a12a2a}.st.belum{background:var(--bd);color:var(--mut)}
+.num{font-size:28px;font-weight:800;color:var(--pri)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:130px}
+#mo{position:fixed;inset:0;background:rgba(5,20,25,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+#mo.on{display:flex}#mo .box{background:var(--card);width:min(640px,100%);max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
+@media(min-width:700px){#mo{align-items:center;padding:20px}#mo .box{border-radius:22px}}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;z-index:30;pointer-events:none}#toast.on{opacity:1}
+.donut{width:130px;height:130px;border-radius:50%;margin:auto;position:relative}.donut:after{content:"";position:absolute;inset:26px;background:var(--card);border-radius:50%}
+.lg span{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 5px 0 10px}
+a{color:var(--pri)}.demo{background:#fff3d0;color:#6b4a00;padding:6px 16px;text-align:center;font-size:13px}
+</style></head><body>
+<div id="app"></div><div id="mo" onclick="if(event.target===this)cm()"><div class="box" id="mb"></div></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEC=['Anyar','Bandung','Baros','Binuang','Bojonegara','Carenang','Cikande','Cikeusal','Cinangka','Ciomas','Ciruas','Gunungsari','Jawilan','Kibin','Kopo','Kragilan','Kramatwatu','Lebak Wangi','Mancak','Pabuaran','Padarincang','Pamarayan','Petir','Pontang','Pulo Ampel','Tanara','Tirtayasa','Tunjung Teja','Waringinkurung'];
+const LV=['Konvensional','Go Digital','Digital','Smart'];
+const PL={Instagram:'instagram.com',Facebook:'facebook.com|fb.watch',YouTube:'youtube.com|youtu.be',TikTok:'tiktok.com'};
+const KL=['1','2','3','4','5','6'];
+const R={
+video:{t:'Video Praktik Baik',ic:'🎬',d:'Maksimal 90 detik, vertikal 9:16',f:[['plat','Platform media sosial','sel',Object.keys(PL)],['url','Tautan video','url'],['mapel','Mata pelajaran','text'],['kelas','Kelas','sel',KL],['cap','Takarir: tujuan pembelajaran, kegiatan, dan hasil yang dicapai murid','area'],['chk','Saya menyatakan video berdurasi 60–90 detik, vertikal 9:16, bukan kolase foto, memuat teks/narasi, dan memakai 4 tagar resmi (#DigitalisasiPembelajaranSD2026 #TeknologiBersahabatAnakSDHebat #PendidikanBermutuUntukSemua #KemendikdasmenRAMAH)','chk']]},
+internal:{t:'Pengimbasan Internal',ic:'🏫',d:'Di sekolah sendiri',f:[['tgl','Tanggal pelaksanaan','date'],['topik','Topik/materi imbas','text'],['jml','Jumlah guru diimbasi','num'],['lap','Tautan laporan pengimbasan','url'],['dok','Tautan folder dokumentasi','url'],['ring','Ringkasan kegiatan (maks. 500 karakter)','area']]},
+external:{t:'Pengimbasan Eksternal',ic:'🤝',d:'Di sekolah lain / kecamatan',f:[['sasaran','Sekolah/forum sasaran','text'],['kec','Kecamatan sasaran','sel',KEC],['tgl','Tanggal pelaksanaan','date'],['jml','Jumlah peserta imbas','num'],['lap','Tautan laporan pengimbasan','url'],['dok','Tautan folder dokumentasi','url'],['ring','Ringkasan kegiatan (maks. 500 karakter)','area']]},
+rppm:{t:'RPPM Berbasis Digital',ic:'💻',d:'Perencanaan pembelajaran digital',f:[['judul','Judul/topik pembelajaran','text'],['mapel','Mata pelajaran','text'],['kelas','Kelas','sel',KL],['doc','Tautan dokumen RPPM digital','url'],['media','Media/platform digital (pisahkan dengan koma)','text']]},
+akhir:{t:'Laporan Akhir',ic:'📘',d:'Laporan akhir pelaksanaan RTL',f:[['lap','Tautan dokumen laporan akhir','url'],['dok','Tautan folder bukti/dokumentasi keseluruhan','url'],['ring','Ringkasan hasil dan dampak RTL (maks. 500 karakter)','area']]}};
+R.video.f=[['url','Tautan video (Instagram / Facebook / YouTube / TikTok)','url']];R.video.h='Unggah video praktik baik (60–90 detik, vertikal 9:16, memakai tagar #DigitalisasiPembelajaranSD2026 #TeknologiBersahabatAnakSDHebat #PendidikanBermutuUntukSemua #KemendikdasmenRAMAH) ke Instagram, Facebook, YouTube, atau TikTok, lalu tempel satu tautannya di bawah.';
+R.internal.f=[['url','Tautan laporan & dokumentasi pengimbasan internal','url']];R.internal.h='Gabungkan laporan dan dokumentasi pengimbasan di sekolah sendiri dalam satu dokumen atau folder Google Drive (akses: Siapa saja yang memiliki link), lalu tempel tautannya.';
+R.external.f=[['url','Tautan laporan & dokumentasi pengimbasan eksternal','url']];R.external.h='Gabungkan laporan dan dokumentasi pengimbasan di sekolah lain/kecamatan dalam satu dokumen atau folder Google Drive (akses: Siapa saja yang memiliki link), lalu tempel tautannya.';
+R.rppm.f=[['url','Tautan dokumen RPPM berbasis digital','url']];R.rppm.h='Tempel tautan dokumen RPPM berbasis digital (Google Docs / Drive / PDF).';
+R.akhir.f=[['url','Tautan laporan akhir','url']];R.akhir.h='Tempel tautan laporan akhir pelaksanaan RTL (Google Docs / Drive / PDF).';
+const K=Object.keys(R),N=K.length,SL={ok:'Disetujui',pending:'Menunggu verifikasi',revisi:'Perlu revisi',belum:'Belum diisi'};
+const S={db:null,uid:'demo',admin:false,role:null,pt:'',me:null,acc:[],subs:{},accMe:null,mySub:null,unsubs:[],cred:[],all:[],tab:'rekap',q:'',fk:'',fs:'',dl:'',demo:false,dlApi:null};
+const st=(p,k)=>p.r?.[k]?.status||'belum',cnt=p=>K.filter(k=>p.r?.[k]).length,okc=p=>K.filter(k=>st(p,k)==='ok').length;
+const chip=s=>`<span class="st ${s}">${{ok:'✔ ',pending:'⏳ ',revisi:'✎ ',belum:'✘ '}[s]}${SL[s]}</span>`;
+const lnk=v=>/^https:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
+function cm(){$('#mo').classList.remove('on')}function om(h){$('#mb').innerHTML=h;$('#mo').classList.add('on')}
+const days=()=>S.dl?Math.ceil((new Date(S.dl+'T23:59:59')-new Date())/864e5):null;
+
+async function init(){
+ try{S.role=sessionStorage.getItem('rtl_role');S.uid=sessionStorage.getItem('rtl_uid')||''}catch(e){}
+ if(!['admin','peserta'].includes(S.role))S.role=null;
+ try{S.user=await window.claude?.use('user')}catch(e){}
+ try{S.db=await Promise.race([window.claude?.use('db')??null,new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){S.db=null}
+ try{S.dlApi=await window.claude?.use('downloads')}catch(e){}
+ if(S.db&&S.user){
+  
+  S.db.doc('settings/config').onSnapshot(s=>{S.dl=s.data()?.deadline||'';draw()},()=>{});enter();
+  
+  
+ }else{
+  S.demo=true;S.dl=new Date(Date.now()+60*864e5).toISOString().slice(0,10);
+  const NM=['Siti Aminah','Ahmad Fauzi','Rina Marlina','Dedi Kurniawan','Nurhasanah','Budi Santoso','Yuli Astuti','Hendra Gunawan','Ratna Sari','Agus Salim','Lilis Suryani','Maman Suherman','Eti Rohaeti','Rizal Maulana'];
+  S.acc=[];S.subs={};NM.forEach((n,i)=>{const r={};K.forEach((k,j)=>{const v=(i*3+j*5)%7;if(v>=2)r[k]={status:v<4?'ok':v<6?'pending':'revisi',url:'https://contoh.id/'+i+k,ts:1}});const id='peserta'+(i+1);S.acc.push({id,name:n,school:'SDN '+(i+1)+' '+KEC[i*2%29],kec:KEC[i*2%29],wa:'0812345678'+(10+i),level:LV[i%4],h:''});S.subs[id]={r}});rebuild();enter();
+ }
+ draw();
+}
+async function save(p){
+ if(S.db)await S.db.doc('submissions/'+p.id).set({r:p.r});S.subs[p.id]={r:p.r};if(S.role==='peserta')S.me=p;rebuild();
+ 
+ draw();
+}
+function draw(){
+ if(!S.role){if(!$('#lu'))login();return}
+ const same=S._pt===S.pt,fid=document.activeElement?.id,keep={};
+ if(same)document.querySelectorAll('[id^="f_"],#bulk,#dl').forEach(e=>keep[e.id]=e.type==='checkbox'?e.checked:e.value);
+ const adm=S.role==='admin';
+ $('#app').innerHTML=`${S.demo?'<div class="demo">Mode demo dengan data contoh. Data tersimpan setelah halaman dipublikasikan.</div>':''}
+ <header><div class="w"><span class="logo">🎓 SIMPEL RTL APHTC</span><span class="sp"></span>
+ <span class="m">${adm?'Admin':S.me?esc(S.me.name):'Peserta'}</span><button class="s sm" onclick="logout()">Keluar</button></div></header>
+ <main class="w">${nav(adm)}${adm?admin():part()}${FT}</main>`;
+ S._pt=S.pt;for(const id in keep){const e=$('#'+id);if(e){if(e.type==='checkbox')e.checked=keep[id];else e.value=keep[id]}}
+ if(same&&fid){const e=$('#'+fid);if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}
+ if(adm&&S.tab==='peserta')tbl();
+}
+/* ---------- AKUN ---------- */
+const TEST={id:'peserta',name:'Peserta Uji',school:'SDN Contoh',kec:'Ciruas',wa:'0800000000',level:'-'};
+async function hash(u,p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rtl:'+u+':'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function getAcc(u){if(u==='peserta')return TEST;if(S.db){const s=await S.db.doc('accounts/'+u).get();return s.exists?s.data():null}return S.acc.find(a=>a.id===u)||null}
+async function putAcc(a){const{id,...d}=a;if(S.db)await S.db.doc('accounts/'+id).set(d);else{const i=S.acc.findIndex(x=>x.id===id);i<0?S.acc.push(a):S.acc[i]=a;rebuild()}}
+function rebuild(){S.all=S.acc.map(a=>({...a,r:S.subs[a.id]?.r||{}}));draw()}
+function setMe(){if(S.accMe)S.me={...S.accMe,id:S.uid,r:S.mySub?.r||{}}}
+function enter(){
+ S.unsubs.forEach(f=>f());S.unsubs=[];
+ if(S.role==='peserta'){
+  setMe();getAcc(S.uid).then(a=>{if(a){S.accMe=a;setMe();draw()}}).catch(()=>{});
+  if(S.db)S.unsubs.push(S.db.doc('submissions/'+S.uid).onSnapshot(s=>{S.mySub=s.data();setMe();draw()},()=>{}));
+  else{S.mySub=S.subs[S.uid];setMe()}
+ }else if(S.role==='admin'&&S.db){
+  S.unsubs.push(S.db.collection('accounts').onSnapshot(s=>{S.acc=s.docs.map(d=>({id:d.id,...d.data()}));rebuild()},()=>draw()));
+  S.unsubs.push(S.db.collection('submissions').onSnapshot(s=>{S.subs={};s.docs.forEach(d=>S.subs[d.id]=d.data());rebuild()},()=>draw()));
+ }
+}
+function akun(){
+ return `<div class="card"><h3>Tambah akun peserta</h3><p class="m">Satu baris satu peserta: <b>Nama, Sekolah, Kecamatan, No. WhatsApp</b>. Username dan password dibuat otomatis. Jika ingin menentukan sendiri, tambahkan di akhir baris: , username, password.</p><textarea id="bulk" placeholder="Siti Aminah, SDN 1 Ciruas, Ciruas, 081234567890"></textarea><br><br><button onclick="addAcc()">Buat akun</button></div><h2>Daftar akun (${S.acc.length})</h2><div class="card"><div class="tw"><table><tr><th>Username</th><th>Nama</th><th>Sekolah</th><th>Kecamatan</th><th></th></tr>${S.acc.map(a=>`<tr><td>${esc(a.id)}</td><td>${esc(a.name)}</td><td>${esc(a.school)}</td><td>${esc(a.kec)}</td><td><button class="s sm" onclick="rst('${esc(a.id)}')">Reset password</button> <button class="r sm" onclick="del('${esc(a.id)}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="m">Belum ada akun.</td></tr>'}</table></div></div>`;
+}
+const rpw=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+async function addAcc(){
+ const L=$('#bulk').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return toast('Isi minimal satu baris');
+ const used=new Set(S.acc.map(a=>a.id));S.cred=[];
+ try{for(const l of L){
+  const c=l.split(',').map(x=>x.trim());if(c.length<4||!c[0]||!c[1])throw new Error('Format salah: '+l.slice(0,30));
+  let u=(c[4]||c[0]).toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'').slice(0,24);
+  if(u.length<3||u==='admin'||u==='peserta')u='guru.'+u;
+  const b=u;let n=1;while(used.has(u))u=b+(++n);used.add(u);
+  const pw=c[5]||rpw();
+  await putAcc({id:u,name:c[0],school:c[1],kec:c[2],wa:c[3],level:'-',h:await hash(u,pw)});
+  S.cred.push({name:c[0],u,pw});
+ }}catch(e){if(S.cred.length)showCred();return toast(e.message||'Gagal menyimpan akun')}
+ showCred();
+}
+function showCred(){
+ om(`<h3>Akun berhasil dibuat</h3><p class="m">Catat dan bagikan sekarang. Password tidak bisa dilihat lagi nanti (hanya bisa direset).</p><div class="tw"><table><tr><th>Nama</th><th>Username</th><th>Password</th></tr>${S.cred.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.u)}</td><td>${esc(x.pw)}</td></tr>`).join('')}</table></div><br><div class="row"><button onclick="copyCred()">Salin</button>${S.dlApi?'<button class="s" onclick="dlCred()">⬇ Unduh CSV</button>':''}<button class="s" onclick="cm()">Tutup</button></div>`);
+}
+function copyCred(){const t=S.cred.map(x=>x.name+'\t'+x.u+'\t'+x.pw).join('\n');navigator.clipboard?.writeText(t).then(()=>toast('Tersalin'),()=>toast('Gagal menyalin'))}
+async function dlCred(){const c=x=>'"'+String(x).replace(/"/g,'""')+'"';try{await S.dlApi.save({filename:'akun-peserta-rtl-aphtc.csv',data:['Nama,Username,Password',...S.cred.map(x=>[x.name,x.u,x.pw].map(c).join(','))].join('\n')})}catch(e){toast('Unduhan dibatalkan')}}
+async function rst(id){
+ try{const a=await getAcc(id),pw=rpw();await putAcc({...a,id,h:await hash(id,pw)});S.cred=[{name:a.name,u:id,pw}];showCred()}catch(e){toast('Gagal reset password')}
+}
+function del(id){om(`<h3>Hapus akun?</h3><p>Akun ${esc(id)} beserta seluruh laporannya akan dihapus.</p><div class="row"><button class="r" onclick="del2('${esc(id)}')">Hapus</button><button class="s" onclick="cm()">Batal</button></div>`)}
+async function del2(id){
+ try{if(S.db){await S.db.doc('accounts/'+id).delete();await S.db.doc('submissions/'+id).delete()}else S.acc=S.acc.filter(a=>a.id!==id);delete S.subs[id];cm();rebuild();toast('Akun dihapus')}catch(e){toast('Gagal menghapus')}
+}
+const FT='<p class="m" style="text-align:center;margin:26px 0 10px">Tim pengembang : Busron, M. Pd @2026</p>';
+const INFO=`<div class="card" style="margin-top:14px"><h3>📋 Petunjuk masuk</h3><ol class="m" style="padding-left:18px;margin:8px 0 0"><li><b>Peserta:</b> username dan password dibagikan oleh fasilitator/panitia. Contoh username: <b>siti.aminah</b> (huruf kecil, tanpa spasi). Password berupa 6 angka.</li><li>Ketik persis seperti yang diberikan. Username tidak peka huruf besar/kecil, tetapi password harus sama persis.</li><li>Setelah masuk, pilih menu laporan (Video, Imbas Internal, Imbas Eksternal, RPPM, Laporan Akhir), tempel <b>satu tautan</b> bukti, lalu klik <b>Kirim link bukti</b>.</li><li>Pastikan tautan Google Drive/Docs diatur <b>Siapa saja yang memiliki link dapat melihat</b>, agar bisa dibuka fasilitator.</li><li>Pantau status laporan di menu <b>Beranda</b>. Jika ada catatan revisi, perbaiki lalu kirim ulang.</li><li>Lupa password? Hubungi fasilitator untuk reset.</li><li><b>Fasilitator:</b> masuk memakai akun admin yang diberikan.</li></ol></div>`;
+/* ---------- LOGIN ---------- */
+function login(){
+ $('#app').innerHTML=`<main class="w" style="max-width:420px"><section class="hero" style="text-align:center"><div style="font-size:40px">🎓</div><h1>SIMPEL RTL APHTC</h1><p>TPK GIS Kabupaten Serang</p></section><div class="card"><h3>Masuk</h3><label>Username</label><input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="contoh: siti.aminah"><label>Password</label><input id="lp" type="password" placeholder="6 angka dari fasilitator" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><br><br><button style="width:100%" onclick="doLogin()">Masuk</button></div>${INFO}${FT}</main>`;
+}
+async function doLogin(){
+ const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
+ if(u==='admin'){if(p!=='BlokL816')return toast('Username atau password salah');S.role='admin'}
+ else if(u==='peserta'&&p==='123456'){S.role='peserta';S.uid=u;S.accMe=TEST}
+ else{
+  if(!/^[a-z0-9._-]{3,30}$/.test(u))return toast('Username atau password salah');
+  let a=null;try{a=await getAcc(u);if(!a||a.h!==await hash(u,p))return toast('Username atau password salah')}catch(e){return toast('Gagal memeriksa akun, coba lagi')}
+  S.role='peserta';S.uid=u;S.accMe=a;
+ }
+ try{sessionStorage.setItem('rtl_role',S.role);sessionStorage.setItem('rtl_uid',S.uid||'')}catch(e){}enter();
+ draw();
+}
+function logout(){S.unsubs.forEach(f=>f());S.unsubs=[];S.role=null;S.pt='';S.me=null;S.accMe=null;S.mySub=null;if(S.db){S.all=[];S.acc=[];S.subs={}}try{sessionStorage.removeItem('rtl_role');sessionStorage.removeItem('rtl_uid')}catch(e){}draw()}
+function nav(adm){
+ if(adm)return '';
+ return `<div class="tabs"><button class="${S.pt?'s':''}" onclick="S.pt='';draw()">🏠 Beranda</button>${K.map(k=>`<button class="${S.pt===k?'':'s'}" onclick="S.pt='${k}';draw()">${R[k].ic} ${R[k].t}</button>`).join('')}</div>`;
+}
+function upl(me){
+ return `<h2>Unggah Link Bukti</h2><p class="m">Tempelkan tautan bukti dari 4 komponen RTL. Setiap tautan akan diperiksa fasilitator.</p><div class="g g2">${K.map(k=>{const x=me.r?.[k];return`<div class="card"><div style="font-size:26px">${R[k].ic}</div><h3>${R[k].t}</h3><div class="m">${R[k].d}</div><p>${chip(st(me,k))}</p>${x?.note?`<p class="m">Catatan fasilitator: ${esc(x.note)}</p>`:''}<button class="${x?'s':''}" onclick="form('${k}')">${x?'Lihat / ubah link':'Unggah link bukti'}</button></div>`}).join('')}</div>`;
+}
+/* ---------- PESERTA ---------- */
+function part(){
+ const me=S.me;if(!me)return '<p class="m">Memuat data akun…</p>';
+ const d=days(),dt=d===null?'3 bulan setelah pelaksanaan APHTC':d>0?d+' hari lagi':'Batas waktu terlewati';
+ const hero=`<section class="hero"><h1>Pengumpulan Laporan RTL APHTC</h1><p>Digitalisasi Pembelajaran · TPK GIS Kabupaten Serang</p><p><b>Teknologi Bersahabat, Anak SD Hebat!</b></p><span class="pill">⏰ Batas pengumpulan: ${dt}</span><span class="pill">📜 Sertifikat setelah ${N} laporan lengkap</span></section>`;
+ if(!me)return hero+`<div class="card"><h3>Daftar sebagai peserta</h3><p class="m">Isi data singkat, lalu kirim 4 laporan dari HP Anda.</p>
+ <label>Nama lengkap</label><input id="pn"><label>Asal sekolah</label><input id="ps" placeholder="mis. SDN 1 Ciruas"><label>Kecamatan</label><select id="pk">${KEC.map(k=>`<option>${k}</option>`).join('')}</select>
+ <label>No. WhatsApp</label><input id="pw" inputmode="tel" placeholder="08xxxxxxxxxx"><label>Level digitalisasi sekolah</label><select id="pl">${LV.map(k=>`<option>${k}</option>`).join('')}</select><br><br><button onclick="reg()">Daftar & mulai</button></div>
+ <h2>Empat laporan yang dikumpulkan</h2><div class="g g2">${K.map(k=>`<div class="card"><div style="font-size:26px">${R[k].ic}</div><h3>${R[k].t}</h3><span class="m">${R[k].d}</span></div>`).join('')}</div>`;
+ if(R[S.pt])return rpt(S.pt,me);
+ const n=cnt(me),o=okc(me);
+ return hero+`<div class="card"><div class="row"><div><h3>Halo, ${esc(me.name)}</h3><span class="m">${esc(me.school)} · Kec. ${esc(me.kec)} · ${esc(me.level)}</span></div></div>
+ <p><b>${n} dari ${N}</b> laporan dikirim · ${o} disetujui</p><div class="bar"><i style="width:${o*100/N}%;background:var(--ok)"></i><i style="width:${(n-o)*100/N}%;background:var(--acc)"></i></div>
+ ${o===N?'<p><b>🎉 Selamat! Seluruh laporan disetujui. Anda memenuhi syarat sertifikat.</b></p>':''}</div>
+ <h2>Status laporan saya</h2><div class="card">${K.map(k=>`<div class="row" style="padding:6px 0"><span>${R[k].ic} ${R[k].t}</span><span style="text-align:right">${chip(st(me,k))}</span></div>`).join('')}<br><button onclick="S.pt=K.find(k=>!S.me.r[k])||'video';draw()">📤 Unggah link bukti</button></div>
+ <h2>Dokumen pendukung</h2><div class="card"><ul><li><a href="https://s.id/RTL-APHTC" target="_blank" rel="noopener">Lembar Kerja RTL</a></li><li><a href="https://s.id/Unggah-RTL-APHTC" target="_blank" rel="noopener">Unggah dokumen RTL (.xls)</a></li><li><a href="https://s.id/FormatLaporanPengimbasanAPHTC" target="_blank" rel="noopener">Format Laporan Pengimbasan</a></li><li><a href="https://s.id/KartuHasilAsesmenSD" target="_blank" rel="noopener">Kartu Hasil Asesmen</a></li></ul></div>`;
+}
+async function reg(){
+ const p={id:S.uid,name:$('#pn').value.trim(),school:$('#ps').value.trim(),kec:$('#pk').value,wa:$('#pw').value.trim(),level:$('#pl').value,r:{}};
+ if(!p.name||!p.school||p.wa.replace(/\D/g,'').length<9)return toast('Lengkapi nama, sekolah, dan no. WhatsApp yang valid');
+ try{await save(p);toast('Pendaftaran berhasil')}catch(e){toast('Gagal menyimpan, coba lagi')}
+}
+function form(k){S.pt=k;draw();window.scrollTo(0,0)}
+function formOld(k){
+ const me=S.me||S.all.find(x=>x.id===S.uid),v=me.r?.[k]||{};
+ om(`<h3>${R[k].ic} ${R[k].t}</h3><p class="m">${R[k].d}</p>`+R[k].f.map(([f,l,t,o])=>{
+  const val=v[f]??'',id='f_'+f;
+  if(t==='sel')return`<label>${l}</label><select id="${id}">${o.map(x=>`<option ${x===val?'selected':''}>${x}</option>`).join('')}</select>`;
+  if(t==='area')return`<label>${l}</label><textarea id="${id}" ${f==='ring'?'maxlength="500"':''}>${esc(val)}</textarea>`;
+  if(t==='chk')return`<label class="chk"><input type="checkbox" id="${id}" ${val?'checked':''}><span>${esc(l)}</span></label>`;
+  return`<label>${l}</label><input id="${id}" type="${t==='url'?'url':t==='num'?'number':t}" value="${esc(val)}" ${t==='url'?'placeholder="https://"':''}>`}).join('')+
+  `<br><div class="row"><button onclick="send('${k}')">Kirim laporan</button><button class="s" onclick="cm()">Batal</button></div>`);
+}
+async function send(k){
+ const me=S.me||S.all.find(x=>x.id===S.uid),d={};
+ for(const[f,l,t]of R[k].f){const e=$('#f_'+f);const v=t==='chk'?e.checked:e.value.trim();
+  if(t==='chk'?!v:v===''){return toast('Lengkapi: '+l.slice(0,40))}
+  if(t==='url'&&!/^https?:\/\/\S+\.\S+/.test(v))return toast('Tautan tidak valid: '+l);d[f]=v}
+ if(k==='video'&&!/(instagram\.com|facebook\.com|fb\.watch|youtube\.com|youtu\.be|tiktok\.com)/i.test(d.url))return toast('Tautan video harus dari Instagram, Facebook, YouTube, atau TikTok');
+ const p={...me,r:{...me.r,[k]:{...d,status:'pending',note:'',ts:Date.now()}}};
+ try{await save(p);toast('Laporan terkirim, menunggu verifikasi')}catch(e){toast(e?.code==='not_granted'?'Tidak ada izin menyimpan. Minta pemilik memberi akses Contributor.':'Gagal menyimpan: '+(e?.code||e?.message||'coba lagi'))}
+}
+function rpt(k,me){
+ const x=me.r?.[k],v=x||{};
+ const fl=R[k].f.map(([f,l,t,o])=>{
+  const val=v[f]??v.lap??v.doc??'',id='f_'+f;
+  if(t==='sel')return`<label>${l}</label><select id="${id}">${o.map(y=>`<option ${y===val?'selected':''}>${y}</option>`).join('')}</select>`;
+  if(t==='area')return`<label>${l}</label><textarea id="${id}" ${f==='ring'?'maxlength="500"':''}>${esc(val)}</textarea>`;
+  if(t==='chk')return`<label class="chk"><input type="checkbox" id="${id}" ${val?'checked':''}><span>${esc(l)}</span></label>`;
+  return`<label>${l}</label><input id="${id}" type="${t==='url'?'url':t==='num'?'number':t}" value="${esc(val)}" ${t==='url'?'placeholder="https://"':''}>`}).join('');
+ return `<section class="hero" style="padding:18px 20px"><h1 style="font-size:22px">${R[k].ic} ${R[k].t}</h1><p>${R[k].d}</p></section><div class="card"><p class="m">${R[k].h||''}</p><p>Status: ${chip(st(me,k))}</p>${x?.note?`<p class="m">Catatan fasilitator: ${esc(x.note)}</p>`:''}${st(me,k)==='ok'?'<p class="m">Laporan ini sudah disetujui. Jika tautan diperbarui, fasilitator akan memeriksa ulang.</p>':''}${fl}<br><br><button onclick="send('${k}')">${x?'Perbarui link bukti':'Kirim link bukti'}</button></div>`;
+}
+/* ---------- FASILITATOR ---------- */
+function admin(){
+ const A=S.all,n=A.length,full=A.filter(p=>cnt(p)===N).length,none=A.filter(p=>cnt(p)===0).length,part=n-full-none;
+ const tot={ok:0,pending:0,revisi:0,belum:0};A.forEach(p=>K.forEach(k=>tot[st(p,k)]++));
+ const T=Math.max(1,n*N),pc=Math.round((n*N-tot.belum)/T*100);
+ const cols={ok:'#1a9d5b',pending:'#f5b83d',revisi:'#d64545',belum:'#c5d3d8'};let a=0;
+ const cg=Object.keys(cols).map(s=>{const b=a;a+=tot[s]/T*100;return`${cols[s]} ${b}% ${a}%`}).join(',');
+ const kc={};A.forEach(p=>{(kc[p.kec]=kc[p.kec]||{n:0,s:0}).n++;kc[p.kec].s+=cnt(p)});
+ const tabs=[['rekap','📊 Rekap'],['peserta','👥 Peserta'],['belum','🔔 Belum mengumpulkan'],['akun','🔑 Akun Peserta']];
+ let h=`<section class="hero"><h1>Dasbor Fasilitator</h1><p>Pantau pengumpulan RTL APHTC TPK GIS Kab. Serang</p></section><div class="tabs">${tabs.map(([t,l])=>`<button class="${S.tab===t?'':'s'}" onclick="S.tab='${t}';draw()">${l}</button>`).join('')}</div>`;
+ if(S.tab==='rekap'){
+  h+=`<div class="g g4">${[['Peserta terdaftar',n],['Lengkap '+N+'/'+N,full],['Sebagian',part],['Belum mengumpulkan',none],['Sudah unggah',pc+'%'],['Belum unggah',(100-pc)+'%']].map(([l,v])=>`<div class="card"><div class="num">${v}</div><span class="m">${l}</span></div>`).join('')}</div>
+  <h2>Rekap per jenis laporan</h2><div class="card">${K.map(k=>{const c={ok:0,pending:0,revisi:0,belum:0};A.forEach(p=>c[st(p,k)]++);const s=n-c.belum;return`<div style="margin:12px 0"><div class="row" style="gap:4px"><b>${R[k].ic} ${R[k].t}</b><span class="m" style="text-align:right">${s} sudah (${Math.round(s/Math.max(n,1)*100)}%) · ${c.belum} belum (${Math.round(c.belum/Math.max(n,1)*100)}%)</span></div><div class="bar">${Object.keys(cols).map(x=>`<i style="width:${c[x]/Math.max(n,1)*100}%;background:${cols[x]}"></i>`).join('')}</div></div>`}).join('')}
+  <div class="lg m">${Object.keys(cols).map(s=>`<span style="background:${cols[s]}"></span>${SL[s]}`).join('')}</div></div>
+  <div class="g g2"><div class="card"><h3>Komposisi status</h3><br><div class="donut" style="background:conic-gradient(${cg})"></div></div>
+  <div class="card"><h3>Progres per kecamatan</h3>${Object.entries(kc).sort((x,y)=>y[1].s/y[1].n-x[1].s/x[1].n).slice(0,8).map(([k,v])=>`<div style="margin:8px 0"><span class="m">${esc(k)} (${v.n})</span><div class="bar"><i style="width:${v.s/v.n*100/N}%;background:var(--pri)"></i></div></div>`).join('')||'<p class="m">Belum ada data.</p>'}</div></div>
+  <h2>Pengaturan</h2><div class="card"><label>Batas akhir pengumpulan</label><div class="row"><input type="date" id="dl" value="${esc(S.dl)}"><button onclick="setDl()">Simpan batas waktu</button></div></div>`;
+ }
+ if(S.tab==='peserta')h+=`<div class="card"><div class="row"><input id="q" placeholder="Cari nama/sekolah" value="${esc(S.q)}" oninput="S.q=this.value;tbl()"><select onchange="S.fk=this.value;tbl()"><option value="">Semua kecamatan</option>${KEC.map(k=>`<option ${S.fk===k?'selected':''}>${k}</option>`).join('')}</select><select onchange="S.fs=this.value;tbl()"><option value="">Semua status</option><option value="lengkap" ${S.fs==='lengkap'?'selected':''}>Lengkap ${N}/${N}</option><option value="kurang" ${S.fs==='kurang'?'selected':''}>Belum lengkap</option></select>${S.dlApi?'<button class="s" onclick="csv()">⬇ Ekspor CSV</button>':''}</div><div class="tw" id="tbl"></div></div>`;
+ if(S.tab==='belum')h+=`<div class="card"><p class="m">Peserta yang masih memiliki laporan belum diisi atau perlu revisi.</p>${A.filter(p=>K.some(k=>['belum','revisi'].includes(st(p,k)))).map(p=>{const m=K.filter(k=>['belum','revisi'].includes(st(p,k))).map(k=>R[k].t);const num=p.wa.replace(/\D/g,'').replace(/^0/,'62');const msg=`Yth. Bapak/Ibu ${p.name}, mohon segera melengkapi laporan RTL APHTC: ${m.join(', ')}. Terima kasih.`;return`<div class="row" style="border-bottom:1px solid var(--bd);padding:10px 0"><div><b>${esc(p.name)}</b><div class="m">${esc(p.school)} · ${esc(m.join(', '))}</div></div><div style="flex:0"><a class="btn sm" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a></div></div>`}).join('')||'<p>🎉 Semua peserta sudah lengkap.</p>'}</div>`;
+ if(S.tab==='akun')h+=akun();return h;
+}
+function tbl(){
+ const q=S.q.toLowerCase(),L=S.all.filter(p=>(!q||(p.name+p.school).toLowerCase().includes(q))&&(!S.fk||p.kec===S.fk)&&(S.fs!=='lengkap'||cnt(p)===N)&&(S.fs!=='kurang'||cnt(p)<N));
+ const e=$('#tbl');if(!e)return;
+ e.innerHTML=`<table><tr><th>Nama</th><th>Sekolah</th><th>Kecamatan</th>${K.map(k=>`<th>${R[k].ic}</th>`).join('')}<th>Progres</th><th></th></tr>${L.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.school)}</td><td>${esc(p.kec)}</td>${K.map(k=>`<td>${{ok:'✔',pending:'⏳',revisi:'✎',belum:'✘'}[st(p,k)]}</td>`).join('')}<td>${Math.round(cnt(p)*100/N)}%</td><td><button class="s sm" onclick="det('${esc(p.id)}')">Detail</button></td></tr>`).join('')||'<tr><td colspan="10" class="m">Tidak ada data.</td></tr>'}</table>`;
+}
+function det(id){
+ const p=S.all.find(x=>x.id===id);
+ om(`<h3>${esc(p.name)}</h3><p class="m">${esc(p.school)} · Kec. ${esc(p.kec)} · ${esc(p.level)} · ${esc(p.wa)}</p>`+K.map(k=>{const x=p.r?.[k];
+  return`<div class="card" style="margin:10px 0"><b>${R[k].ic} ${R[k].t}</b> ${chip(st(p,k))}${x?R[k].f.map(([f,l])=>`<div class="m" style="margin-top:6px">${l.slice(0,60)}: <span style="color:var(--tx)">${lnk(x[f]||x.lap||x.doc||'')}</span></div>`).join('')+`<label>Catatan untuk peserta</label><input id="n_${k}" value="${esc(x.note)}"><br><br><div class="row"><button class="o sm" onclick="vs('${esc(id)}','${k}','ok')">Setujui</button><button class="r sm" onclick="vs('${esc(id)}','${k}','revisi')">Minta revisi</button></div>`:'<p class="m">Belum dikirim.</p>'}</div>`}).join('')+`<button class="s" onclick="cm()">Tutup</button>`);
+}
+async function vs(id,k,s){
+ const p=S.all.find(x=>x.id===id),note=$('#n_'+k).value.trim();
+ if(s==='revisi'&&!note)return toast('Isi catatan revisi');
+ try{await save({...p,r:{...p.r,[k]:{...p.r[k],status:s,note}}});toast(s==='ok'?'Disetujui':'Revisi diminta');det(id)}catch(e){toast('Gagal menyimpan')}
+}
+async function setDl(){
+ const v=$('#dl').value;try{if(S.db)await S.db.doc('settings/config').set({deadline:v});S.dl=v;draw();toast('Batas waktu disimpan')}catch(e){toast('Gagal menyimpan')}
+}
+async function csv(){
+ const c=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
+ const rows=[['Nama','Sekolah','Kecamatan','WhatsApp','Level',...K.map(k=>R[k].t),'Progres %'],...S.all.map(p=>[p.name,p.school,p.kec,p.wa,p.level,...K.map(k=>SL[st(p,k)]),Math.round(cnt(p)*100/N)])];
+ try{await S.dlApi.save({filename:'rekap-rtl-aphtc.csv',data:rows.map(r=>r.map(c).join(',')).join('\n')})}catch(e){toast('Unduhan dibatalkan')}
+}
+init();
+</script></body></html>
